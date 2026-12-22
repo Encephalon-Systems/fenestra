@@ -44,3 +44,7 @@ cargo run --release --manifest-path tools/width_table/Cargo.toml > src/fenestra-
 `examples/chat_demo.adb`: a title bar, a scrolling conversation in a rounded
 block, a one-line input box and a status line. Enter sends, Page Up/Down
 scroll, Esc or Ctrl+C quits.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
