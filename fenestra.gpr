@@ -1,0 +1,15 @@
+project Fenestra is
+   for Source_Dirs use ("src", "tests", "examples");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("test_fenestra.adb", "chat_demo.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-O2", "-gnatwa", "-gnatwe", "-gnata");
+   end Compiler;
+
+   package Binder is
+      for Default_Switches ("Ada") use ("-Es");
+   end Binder;
+end Fenestra;

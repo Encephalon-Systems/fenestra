@@ -1,0 +1,12 @@
+[package]
+name = "width_table"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Generates src/fenestra-width_table.ads from unicode-width, the crate
+# Lexi's TUI measures text with, so both agree cell for cell.
+[dependencies]
+unicode-width = "=0.2.3"
+
+[workspace]

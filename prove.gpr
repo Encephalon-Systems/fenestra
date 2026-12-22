@@ -1,0 +1,10 @@
+--  gnatprove's view: the SPARK units only.
+project Prove is
+   for Source_Dirs use ("src");
+   for Source_Files use ("fenestra.ads", "fenestra-geometry.ads", "fenestra-geometry.adb",
+                         "fenestra-width.ads", "fenestra-width.adb", "fenestra-width_table.ads");
+   for Object_Dir use "obj/prove";
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022");
+   end Compiler;
+end Prove;
