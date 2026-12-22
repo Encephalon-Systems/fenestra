@@ -27,7 +27,7 @@ so a screen laid out here matches one laid out by a ratatui program.
 ## Build, test, prove
 
 ```sh
-gprbuild -P fenestra.gpr        # library, tests and the example
+alr build                       # library, tests and the example (or: gprbuild -P fenestra.gpr)
 ./bin/test_fenestra             # headless: renders compared as text, bytes as bytes
 ./bin/chat_demo                 # the example: a chat screen
 gnatprove -P prove.gpr --level=2   # Geometry and Width: 53 checks

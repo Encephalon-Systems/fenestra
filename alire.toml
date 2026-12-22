@@ -1,0 +1,15 @@
+name = "fenestra"
+description = "A terminal UI library in pure Ada, modelled on ratatui"
+version = "0.1.0"
+authors = ["VulpesPhantasma"]
+maintainers-logins = ["VulpesPhantasma"]
+licenses = "MIT"
+website = "https://github.com/Encephalon-Systems/fenestra"
+tags = ["tui", "terminal", "ui", "spark"]
+project-files = ["fenestra.gpr"]
+executables = ["chat_demo", "test_fenestra"]
+
+[configuration]
+generate_ada = false
+generate_gpr = false
+generate_c = false
