@@ -29,7 +29,12 @@ package Fenestra.Terminals is
 
    type Terminal is limited private;
 
-   procedure Enter (T : in out Terminal);
+   --  Wheel_Keys asks the terminal to send the mouse wheel as Up and Down
+   --  keys while the program is on the alternate screen (xterm's alternate
+   --  scroll mode, 1007; terminals without it ignore the request). Without
+   --  it the wheel does nothing a program can see. Text selection is not
+   --  affected: no mouse reporting is turned on.
+   procedure Enter (T : in out Terminal; Wheel_Keys : Boolean := False);
    procedure Leave (T : in out Terminal);
 
    --  The size at the last Enter, Draw or Next_Event.
@@ -68,6 +73,7 @@ private
    type Terminal is limited record
       Saved    : Termios_Raw := [others => 0];
       Active   : Boolean := False;
+      Wheel    : Boolean := False;   --  alternate scroll mode was set
       W, H     : Coord := 80;
       Previous : Buffer_Access;
       Cursor   : Cursor_Place;   --  where the last Draw left it

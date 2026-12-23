@@ -65,7 +65,7 @@ package body Fenestra.Terminals is
    function Width (T : Terminal) return Coord is (T.W);
    function Height (T : Terminal) return Coord is (T.H);
 
-   procedure Enter (T : in out Terminal) is
+   procedure Enter (T : in out Terminal; Wheel_Keys : Boolean := False) is
       Raw : aliased Termios_Raw;
    begin
       if Tcgetattr (0, T.Saved'Address) /= 0 then
@@ -82,12 +82,20 @@ package body Fenestra.Terminals is
       Query_Size (T);
       --  Alternate screen, hidden cursor, cleared.
       Put (ESC & "[?1049h" & ESC & "[?25l" & ESC & "[2J");
+      T.Wheel := Wheel_Keys;
+      if Wheel_Keys then
+         Put (ESC & "[?1007h");
+      end if;
    end Enter;
 
    procedure Leave (T : in out Terminal) is
    begin
       if not T.Active then
          return;
+      end if;
+      if T.Wheel then
+         Put (ESC & "[?1007l");
+         T.Wheel := False;
       end if;
       Put (ESC & "[0m" & ESC & "[?25h" & ESC & "[?1049l");
       if Tcsetattr (0, TCSAFLUSH, T.Saved'Address) /= 0 then
