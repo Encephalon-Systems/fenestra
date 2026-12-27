@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with System.Storage_Elements; use System.Storage_Elements;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fenestra.UTF8;
 with Fenestra.Width;
@@ -26,6 +27,16 @@ package body Fenestra.Buffers is
       end if;
       Last := Natural'Min (Last, X + Max_Width);
       while I <= S'Last loop
+         --  Printable ASCII, most text, is one cell of one byte: no decoding,
+         --  encoding or width lookup (the table gives 1 for all of it).
+         if S (I) in ' ' .. '~' then
+            exit when Col + 1 > Last;
+            B.Cells (Y + 1, Col + 1) := (Symbol => [1 => S (I), others => ' '], Len => 1, Style => Style);
+            Prev := Col;
+            Col := Col + 1;
+            I := I + 1;
+            goto Next_Character;
+         end if;
          UTF8.Decode (S, I, C, Next);
          declare
             E : constant String := UTF8.Encode (C);
@@ -54,6 +65,7 @@ package body Fenestra.Buffers is
             end if;
          end;
          I := Next;
+         <<Next_Character>>
       end loop;
       return Col - X;
    end Set_String;
@@ -138,10 +150,26 @@ package body Fenestra.Buffers is
       Current   : Fenestra.Style;
    begin
       for Y in 0 .. New_B.Height - 1 loop
+         --  A row whose bytes are the same in both frames is the same row
+         --  (every part of a cell is discrete): one comparison of memory.
+         --  Rows that differ, even only in padding, are compared cell by cell.
+         if New_B.Width > 0 then
+            declare
+               Size : constant Storage_Offset :=
+                 Storage_Offset (New_B.Width) * Storage_Offset (Cell'Object_Size / System.Storage_Unit);
+               N_Row : Storage_Array (1 .. Size) with Import, Address => New_B.Cells (Y + 1, 1)'Address;
+               O_Row : Storage_Array (1 .. Size) with Import, Address => Old.Cells (Y + 1, 1)'Address;
+            begin
+               if N_Row = O_Row then
+                  goto Next_Row;
+               end if;
+            end;
+         end if;
          for X in 0 .. New_B.Width - 1 loop
             declare
-               N : constant Cell := Get (New_B, X, Y);
-               O : constant Cell := Get (Old, X, Y);
+               --  Renamed, not copied: most cells are unchanged.
+               N : Cell renames New_B.Cells (Y + 1, X + 1);
+               O : Cell renames Old.Cells (Y + 1, X + 1);
             begin
                if N /= O and then N.Len > 0 then
                   if X /= Cursor_X or else Y /= Cursor_Y then
@@ -156,12 +184,13 @@ package body Fenestra.Buffers is
                   Cursor_Y := Y;
                   --  A wide character moves the cursor over the cells it covers.
                   Cursor_X := X + 1;
-                  while Cursor_X < New_B.Width and then Get (New_B, Cursor_X, Y).Len = 0 loop
+                  while Cursor_X < New_B.Width and then New_B.Cells (Y + 1, Cursor_X + 1).Len = 0 loop
                      Cursor_X := Cursor_X + 1;
                   end loop;
                end if;
             end;
          end loop;
+         <<Next_Row>>
       end loop;
       if Have_Style then
          Append (Out_S, SGR (Plain));
