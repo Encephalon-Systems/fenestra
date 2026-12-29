@@ -1,6 +1,6 @@
 with Fenestra.UTF8;
 
-package body Fenestra.Input is
+package body Fenestra.Input with SPARK_Mode is
 
    Escape : constant Character := Character'Val (27);
 
@@ -15,9 +15,10 @@ package body Fenestra.Input is
       K.Ctrl := Bits / 4 mod 2 = 1;
    end Apply_Modifier;
 
-   function Letter_Key (C : Character; K : out Key) return Boolean is
+   procedure Letter_Key (C : Character; K : out Key; Found : out Boolean) is
    begin
       K := (others => <>);
+      Found := True;
       case C is
          when 'A' => K.Code := Up;
          when 'B' => K.Code := Down;
@@ -30,14 +31,14 @@ package body Fenestra.Input is
          when 'R' => K.Code := F3;
          when 'S' => K.Code := F4;
          when 'Z' => K.Code := Back_Tab; K.Shift := True;
-         when others => return False;
+         when others => Found := False;
       end case;
-      return True;
    end Letter_Key;
 
-   function Tilde_Key (N : Natural; K : out Key) return Boolean is
+   procedure Tilde_Key (N : Natural; K : out Key; Found : out Boolean) is
    begin
       K := (others => <>);
+      Found := True;
       case N is
          when 1 | 7  => K.Code := Home;
          when 2      => K.Code := Insert;
@@ -57,20 +58,25 @@ package body Fenestra.Input is
          when 21     => K.Code := F10;
          when 23     => K.Code := F11;
          when 24     => K.Code := F12;
-         when others => return False;
+         when others => Found := False;
       end case;
-      return True;
    end Tilde_Key;
 
    --  CSI: ESC [ params final. S (S'First) is ESC, S (S'First + 1) is '['.
-   procedure Parse_CSI (S : String; K : out Key; Used : out Natural; Result : out Parse_Result) is
+   procedure Parse_CSI (S : String; K : out Key; Used : out Natural; Result : out Parse_Result)
+   with Pre  => S'Length >= 2 and then S'Last < Integer'Last,
+        Post => Used <= S'Length and then (if Result /= Incomplete then Used >= 1)
+   is
       I      : Positive := S'First + 2;
       P1, P2 : Natural := 0;
       Second : Boolean := False;
+      Found  : Boolean;
    begin
       K := (others => <>);
       Used := 0;
       loop
+         pragma Loop_Invariant (I in S'First + 2 .. S'Last + 1 and then P1 <= 1000 and then P2 <= 1000);
+         pragma Loop_Variant (Increases => I);
          if I > S'Last then
             Result := Incomplete;
             return;
@@ -88,7 +94,12 @@ package body Fenestra.Input is
          I := I + 1;
       end loop;
       Used := I - S'First + 1;
-      if (S (I) = '~' and then Tilde_Key (P1, K)) or else (S (I) /= '~' and then Letter_Key (S (I), K)) then
+      if S (I) = '~' then
+         Tilde_Key (P1, K, Found);
+      else
+         Letter_Key (S (I), K, Found);
+      end if;
+      if Found then
          if P2 > 0 then
             Apply_Modifier (K, P2);
          end if;
@@ -119,8 +130,13 @@ package body Fenestra.Input is
             if S'Length = 2 then
                Result := Incomplete;
             else
-               Used := 3;
-               Result := (if Letter_Key (S (S'First + 2), K) then Parsed else Unknown);
+               declare
+                  Found : Boolean;
+               begin
+                  Letter_Key (S (S'First + 2), K, Found);
+                  Used := 3;
+                  Result := (if Found then Parsed else Unknown);
+               end;
             end if;
          elsif S (S'First + 1) = Escape then
             K.Code := Esc;   --  ESC ESC: the first is a lone Esc

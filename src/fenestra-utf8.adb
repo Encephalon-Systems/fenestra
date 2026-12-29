@@ -1,8 +1,9 @@
 with Fenestra.Width;
 
-package body Fenestra.UTF8 is
+package body Fenestra.UTF8 with SPARK_Mode is
 
-   function B (S : String; I : Positive) return Natural is (Character'Pos (S (I)));
+   function B (S : String; I : Positive) return Natural is (Character'Pos (S (I)))
+   with Pre => I in S'Range;
 
    procedure Decode (S : String; I : Positive; C : out Code_Point; Next : out Positive) is
       Lead : constant Natural := B (S, I);
@@ -24,10 +25,11 @@ package body Fenestra.UTF8 is
       else
          return;
       end if;
-      if I + Len - 1 > S'Last then
+      if Len - 1 > S'Last - I then
          return;
       end if;
       for K in 1 .. Len - 1 loop
+         pragma Loop_Invariant (V < 64**K);
          declare
             Cont : constant Natural := B (S, I + K);
          begin
@@ -47,7 +49,8 @@ package body Fenestra.UTF8 is
 
    function Encode (C : Code_Point) return String is
       V : constant Natural := Natural (C);
-      function Ch (N : Natural) return Character is (Character'Val (N));
+      function Ch (N : Natural) return Character is (Character'Val (N))
+      with Pre => N <= 255;
    begin
       if V < 16#80# then
          return [Ch (V)];
@@ -62,13 +65,17 @@ package body Fenestra.UTF8 is
    end Encode;
 
    function Width (S : String) return Natural is
-      I : Positive := S'First;
-      C : Code_Point;
-      N : Natural := 0;
+      I    : Integer := S'First;
+      Next : Positive;
+      C    : Code_Point;
+      N    : Natural := 0;
    begin
       while I <= S'Last loop
-         Decode (S, I, C, I);
-         N := N + Natural (Fenestra.Width.Of_Code (C));
+         pragma Loop_Invariant (I in S'Range);
+         pragma Loop_Variant (Increases => I);
+         Decode (S, I, C, Next);
+         N := Natural'Min (N, Natural'Last - 3) + Natural (Fenestra.Width.Of_Code (C));   --  bounded for the prover
+         I := Next;
       end loop;
       return N;
    end Width;

@@ -13,12 +13,12 @@ terminal writes only the cells that changed since the last frame.
 | `Fenestra.Geometry` | rectangles; **SPARK, proved** |
 | `Fenestra.Width` | a character's display width; **SPARK, proved** |
 | `Fenestra.Width_Table` | generated from unicode-width 0.2.3 (`tools/width_table`) |
-| `Fenestra.UTF8` | decoding (malformed bytes → U+FFFD) and encoding |
+| `Fenestra.UTF8` | decoding (malformed bytes → U+FFFD) and encoding; **SPARK, proved** |
 | `Fenestra.Texts` | `Span`, `Line`, `Text`, and word wrapping by display width |
 | `Fenestra.Buffers` | the cell grid, wide and combining characters, the frame diff |
 | `Fenestra.Layout` | splitting an area by `Length`, `Percentage`, `Min`, `Fill` |
 | `Fenestra.Widgets` | `Block`, `Paragraph`, `Clear`, `List`, `Text_Input` |
-| `Fenestra.Input` | escape sequences → key events (pure, tested headless) |
+| `Fenestra.Input` | escape sequences → key events (pure, tested headless); **SPARK, proved** |
 | `Fenestra.Terminals` | raw mode, alternate screen, `Draw`, `Next_Event` |
 
 Widths agree cell for cell with the `unicode-width` crate that ratatui uses,

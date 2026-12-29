@@ -2,7 +2,8 @@
 project Prove is
    for Source_Dirs use ("src");
    for Source_Files use ("fenestra.ads", "fenestra-geometry.ads", "fenestra-geometry.adb",
-                         "fenestra-width.ads", "fenestra-width.adb", "fenestra-width_table.ads");
+                         "fenestra-width.ads", "fenestra-width.adb", "fenestra-width_table.ads",
+                         "fenestra-utf8.ads", "fenestra-utf8.adb", "fenestra-input.ads", "fenestra-input.adb");
    for Object_Dir use "obj/prove";
    package Compiler is
       for Default_Switches ("Ada") use ("-gnat2022");

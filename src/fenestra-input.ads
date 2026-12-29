@@ -7,7 +7,7 @@
 --  with xterm's modifier parameter (1;5A is Ctrl+Up).
 with Fenestra.Width_Table; use Fenestra.Width_Table;
 
-package Fenestra.Input is
+package Fenestra.Input with SPARK_Mode is
 
    type Key_Code is
      (Char, Enter, Tab, Back_Tab, Backspace, Esc, Up, Down, Left, Right, Home, End_Key,
@@ -27,6 +27,8 @@ package Fenestra.Input is
    --  S is the start of a longer sequence (read more, or after a pause
    --  treat a lone ESC as Esc). Unknown: skip Used bytes.
    procedure Parse (S : String; K : out Key; Used : out Natural; Result : out Parse_Result)
-   with Pre => S'Length > 0;
+   with Pre  => S'Length > 0 and then S'Last < Integer'Last,
+        Post => Used <= S'Length and then (if Result /= Incomplete then Used >= 1),
+        Subprogram_Variant => (Decreases => S'Length);   --  Alt + a key reads the key once
 
 end Fenestra.Input;
